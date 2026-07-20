@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "name": "pair56-qmlp",
+  "problem": {
+    "kind": "problem_manifest", "name": "G7-to-G9",
+    "manifest_file": "../assets/phases/pair56.json"
+  },
+  "sampler": {
+    "kind": "rw_middle_sparse", "k_min": 2, "k_max": 26,
+    "rng_device": "training_device", "move_filter": "same_face",
+    "selection": "random_argmax", "reject_self_loops": true
+  },
+  "augmentation": {"kind": "identity"},
+  "model": {
+    "provider": "pair_qmlp", "arch": "mlp",
+    "kwargs": {"hd1": 64, "hd2": 256, "residual_blocks": 2, "dropout": 0.0}
+  },
+  "objective": {"kind": "sparse_depth_pair", "top1_margin": 1.0, "top1_margin_weight": 0.0},
+  "training": {
+    "device": "auto", "amp": "bf16", "seed": 42,
+    "epochs": 8192, "steps_per_epoch": 256, "batch_size": 1024,
+    "lr": 0.0001, "weight_decay": 0.003, "grad_clip": 1.0,
+    "val_size": 16384, "val_batch_size": 2048, "val_every": 32,
+    "save_every": 100, "log_every": 1, "allow_tf32": true
+  },
+  "artifacts": {"output_dir": "../artifacts/pair56"}
+}

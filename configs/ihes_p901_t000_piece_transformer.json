@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "name": "p901-t000-q-rw",
+  "problem": {
+    "kind": "generator_target",
+    "name": "ihes-p901-t000",
+    "generator_file": "../assets/ihes/p901.json",
+    "target_file": "../assets/ihes/p901-t000.json"
+  },
+  "sampler": {
+    "kind": "rw_middle_sparse", "k_min": 2, "k_max": 23,
+    "rng_device": "cpu", "move_filter": "inverse", "selection": "rejection",
+    "reject_self_loops": false
+  },
+  "augmentation": {"kind": "identity"},
+  "model": {
+    "provider": "piece_transformer",
+    "layout": "ihes",
+    "kwargs": {
+      "dropout_rate": 0.0, "hd1": 1536, "hd2": 512, "nrd": 2,
+      "transformer_d_model": 256, "transformer_heads": 8,
+      "transformer_layers": 4, "transformer_ff_dim": 1024,
+      "transformer_activation": "silu", "transformer_pooling": "cls"
+    }
+  },
+  "objective": {"kind": "sparse_depth_pair", "top1_margin": 1.0, "top1_margin_weight": 0.0},
+  "training": {
+    "device": "auto", "amp": "fp32", "seed": 42,
+    "epochs": 65536, "steps_per_epoch": 256, "batch_size": 2048,
+    "lr": 0.0001, "weight_decay": 0.003, "grad_clip": 1.0,
+    "val_size": 65536, "val_batch_size": 2048, "val_every": 1,
+    "save_every": 100, "log_every": 1, "allow_tf32": true
+  },
+  "artifacts": {
+    "output_dir": "../artifacts/ihes",
+    "export_legacy_weights": true
+  }
+}
