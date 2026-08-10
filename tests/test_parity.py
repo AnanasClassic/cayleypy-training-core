@@ -20,8 +20,8 @@ CONFIGS = ROOT / "configs"
 def digest(*tensors: torch.Tensor) -> str:
     result = hashlib.sha256()
     for tensor in tensors:
-        storage = tensor.detach().cpu().contiguous().untyped_storage()
-        result.update(bytes(storage))
+        raw = tensor.detach().cpu().contiguous().view(torch.uint8).flatten().tolist()
+        result.update(bytes(raw))
     return result.hexdigest()
 
 
