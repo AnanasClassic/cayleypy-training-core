@@ -13,8 +13,8 @@ from unified_training.problem import load_problem
 from unified_training.sampler import RandomWalkMiddleSampler, make_generator
 
 
-ROOT = Path(__file__).resolve().parents[2]
-CONFIGS = ROOT / "unified_training" / "configs"
+ROOT = Path(__file__).resolve().parents[1]
+CONFIGS = ROOT / "configs"
 
 
 def digest(*tensors: torch.Tensor) -> str:
