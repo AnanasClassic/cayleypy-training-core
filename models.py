@@ -139,6 +139,13 @@ def _ihes_layout():
     return positions, mask, types
 
 
+def _generic_facelet_layout(state_size: int):
+    positions = torch.arange(state_size, dtype=torch.int64).view(state_size, 1)
+    mask = torch.ones((state_size, 1), dtype=torch.bool)
+    types = torch.zeros(state_size, dtype=torch.int64)
+    return positions, mask, types
+
+
 class PieceTransformer(nn.Module):
     def __init__(self, *, state_size: int, num_classes: int, output_dim: int, layout: str,
                  d_model: int, nhead: int, num_layers: int, ff_dim: int,
@@ -159,6 +166,9 @@ class PieceTransformer(nn.Module):
             if state_size != 72 or num_classes != 72:
                 raise ValueError("ihes layout expects 72 positions/classes")
             positions, mask, types = _ihes_layout()
+            block = IHESEncoderBlock
+        elif layout == "generic_facelets":
+            positions, mask, types = _generic_facelet_layout(state_size)
             block = IHESEncoderBlock
         else:
             raise ValueError(f"unknown piece layout {layout!r}")
