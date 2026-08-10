@@ -39,6 +39,27 @@ def _parse_generator(data: dict[str, Any]) -> tuple[list[list[int]], list[str]]:
     return actions, [str(name) for name in names]
 
 
+def _load_generator(path: Path) -> tuple[list[list[int]], list[str], list[str] | None]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    shards = data.get("shards")
+    if shards is None:
+        actions, names = _parse_generator(data)
+        return actions, names, None
+    if not isinstance(shards, list) or not shards or not all(isinstance(item, str) for item in shards):
+        raise ValueError("malformed generator shard manifest")
+    all_actions: list[list[int]] = []
+    all_names: list[str] = []
+    loaded: list[str] = []
+    for shard in shards:
+        shard_path = (path.parent / shard).resolve()
+        shard_data = json.loads(shard_path.read_text(encoding="utf-8"))
+        actions, names = _parse_generator(shard_data)
+        all_actions.extend(actions)
+        all_names.extend(names)
+        loaded.append(str(shard_path))
+    return all_actions, all_names, loaded
+
+
 def _inverse_indices(actions: torch.Tensor) -> torch.Tensor:
     actions = actions.cpu().to(torch.int64)
     identity = tuple(range(actions.size(1)))
@@ -73,8 +94,7 @@ def load_problem(spec: dict[str, Any], config_path: Path, device: torch.device) 
     if kind == "generator_target":
         generator_path = resolve_path(spec["generator_file"], config_path)
         target_path = resolve_path(spec["target_file"], config_path)
-        generator = json.loads(generator_path.read_text(encoding="utf-8"))
-        action_rows, names = _parse_generator(generator)
+        action_rows, names, shard_paths = _load_generator(generator_path)
         if target_path.suffix == ".json":
             payload = json.loads(target_path.read_text(encoding="utf-8"))
         else:
@@ -86,6 +106,8 @@ def load_problem(spec: dict[str, Any], config_path: Path, device: torch.device) 
         inverses = _inverse_indices(actions)
         faces = _face_ids(names)
         metadata = {"generator_file": str(generator_path), "target_file": str(target_path)}
+        if shard_paths is not None:
+            metadata["generator_shards"] = shard_paths
         num_classes = int(spec.get("num_classes", torch.unique(target).numel()))
     else:
         manifest_path = resolve_path(spec["manifest_file"], config_path)
