@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "name": "cube555-molab-rw-q",
+  "problem": {
+    "kind": "generator_target",
+    "name": "cube555-kaggle",
+    "generator_file": "../assets/cube555/p555.json",
+    "target_file": "../assets/cube555/p555-t000.json",
+    "num_classes": 150
+  },
+  "sampler": {
+    "kind": "rw_middle_sparse",
+    "k_min": 2,
+    "k_max": 70,
+    "rng_device": "training_device",
+    "move_filter": "inverse",
+    "selection": "skip_index",
+    "reject_self_loops": false
+  },
+  "augmentation": {
+    "kind": "identity"
+  },
+  "model": {
+    "provider": "piece_transformer",
+    "layout": "generic_facelets",
+    "kwargs": {
+      "dropout_rate": 0.0,
+      "transformer_d_model": 256,
+      "transformer_heads": 8,
+      "transformer_layers": 4,
+      "transformer_ff_dim": 1024,
+      "transformer_activation": "silu",
+      "transformer_pooling": "cls"
+    }
+  },
+  "objective": {
+    "kind": "sparse_depth_pair",
+    "top1_margin": 1.0,
+    "top1_margin_weight": 0.0
+  },
+  "training": {
+    "device": "cuda:0",
+    "amp": "bf16",
+    "seed": 42,
+    "epochs": 65536,
+    "steps_per_epoch": 64,
+    "batch_size": 2048,
+    "lr": 0.0001,
+    "weight_decay": 0.003,
+    "grad_clip": 1.0,
+    "val_size": 16384,
+    "val_batch_size": 2048,
+    "val_every": 8,
+    "save_every": 1,
+    "log_every": 1,
+    "allow_tf32": true
+  },
+  "artifacts": {
+    "output_dir": "../artifacts/cube555",
+    "run_id": "cube555-molab",
+    "export_legacy_weights": true
+  }
+}
